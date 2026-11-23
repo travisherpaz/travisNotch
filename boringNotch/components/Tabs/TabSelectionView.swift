@@ -33,16 +33,21 @@ func completeTabOrder(_ order: [NotchViews]) -> [NotchViews] {
     return known + allTabs.map(\.view).filter { !known.contains($0) }
 }
 
+/// Tabs actually shown in the notch, in order: ones turned off in Settings (or Shelf when the shelf is disabled) are dropped.
+func visibleTabOrder(_ order: [NotchViews], hidden: [NotchViews]) -> [NotchViews] {
+    completeTabOrder(order).filter { !hidden.contains($0) && ($0 != .shelf || Defaults[.boringShelf]) }
+}
+
 struct TabSelectionView: View {
     /// false: tabs left of the notch, true: tabs right of it.
     var trailing = false
     @Default(.tabOrder) private var tabOrder
+    @Default(.hiddenTabs) private var hiddenTabs
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @Namespace var animation
 
     private var tabs: [TabModel] {
-        let visible = completeTabOrder(tabOrder)
-            .filter { $0 != .shelf || Defaults[.boringShelf] }
+        let visible = visibleTabOrder(tabOrder, hidden: hiddenTabs)
             .compactMap { view in allTabs.first { $0.view == view } }
         return trailing ? Array(visible.dropFirst(leadingTabCount)) : Array(visible.prefix(leadingTabCount))
     }

@@ -177,6 +177,7 @@ extension Defaults.Keys {
 
     // MARK: Tabs
     static let tabOrder = Key<[NotchViews]>("tabOrder", default: [.home, .shelf, .notes, .system, .awake])
+    static let hiddenTabs = Key<[NotchViews]>("hiddenTabs", default: [])
     
     // MARK: Calendar
     static let calendarSelectionState = Key<CalendarSelectionState>("calendarSelectionState", default: .all)

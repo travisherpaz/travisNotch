@@ -1164,6 +1164,20 @@ struct Appearance: View {
         tabOrder = order
     }
 
+    @Default(.hiddenTabs) var hiddenTabs
+
+    private func isShown(_ view: NotchViews) -> Binding<Bool> {
+        Binding(
+            get: { !hiddenTabs.contains(view) },
+            set: { show in
+                hiddenTabs.removeAll { $0 == view }
+                guard !show else { return }
+                hiddenTabs.append(view)
+                if coordinator.currentView == view { coordinator.currentView = .home }
+            }
+        )
+    }
+
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @Default(.mirrorShape) var mirrorShape
     @Default(.sliderColor) var sliderColor
@@ -1191,15 +1205,27 @@ struct Appearance: View {
 
             Section {
                 let order = completeTabOrder(tabOrder)
+                let visible = visibleTabOrder(tabOrder, hidden: hiddenTabs)
                 ForEach(Array(order.enumerated()), id: \.element) { index, view in
                     if let tab = allTabs.first(where: { $0.view == view }) {
                         HStack {
+                            // Home is where the notch falls back to, so it can't be turned off.
+                            Toggle("", isOn: isShown(view))
+                                .labelsHidden()
+                                .toggleStyle(.switch)
+                                .controlSize(.mini)
+                                .disabled(view == .home)
                             Image(systemName: tab.icon)
                                 .frame(width: 20)
                             Text(tab.label)
                             Spacer()
-                            Text(index < leadingTabCount ? "Left of notch" : "Right of notch")
-                                .foregroundStyle(.secondary)
+                            if let position = visible.firstIndex(of: view) {
+                                Text(position < leadingTabCount ? "Left of notch" : "Right of notch")
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                Text("Hidden")
+                                    .foregroundStyle(.secondary)
+                            }
                             Button {
                                 moveTab(at: index, by: -1)
                             } label: {
@@ -1218,7 +1244,7 @@ struct Appearance: View {
             } header: {
                 Text("Tabs")
             } footer: {
-                Text("The first \(leadingTabCount) tabs sit left of the notch, the rest on the right. A hidden Shelf tab is skipped.")
+                Text("Switch a tab off to hide it (Home always stays). The first \(leadingTabCount) shown tabs sit left of the notch, the rest on the right.")
             }
 
             Section {
