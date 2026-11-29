@@ -20,6 +20,8 @@ let notesRowHeight: CGFloat = 295
 let notesChromeHeight: CGFloat = openNotchSize.height - 136
 // System tab: 3x2 grid of cards, ~150pt per row.
 let systemNotchHeight: CGFloat = notesChromeHeight + 150 * 3 + 6 * 2
+// Awake tab: mode row 44 + timer row 26 + status line ~13 + spacing/top padding 16.
+let awakeNotchHeight: CGFloat = notesChromeHeight + 100
 let notesMaxNotchHeight: CGFloat = notesChromeHeight + notesRowHeight * 2 + 8
 let windowSize: CGSize = .init(width: openNotchSize.width, height: max(openNotchSize.height, notesMaxNotchHeight, systemNotchHeight) + shadowPadding)
 let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: CGFloat, bottom: CGFloat)) = (opened: (top: 19, bottom: 24), closed: (top: 6, bottom: 14))
