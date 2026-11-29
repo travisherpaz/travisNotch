@@ -147,19 +147,21 @@ private struct TodoListView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("To-do")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.gray)
-                Spacer()
-                Button(action: add) {
-                    Image(systemName: "plus")
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+            // Title sits where a note's first line does (11pt in, 6pt down); the + is an overlay so it
+            // doesn't make the row taller and push the title down.
+            Text("To-do")
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.gray)
-            }
-            .padding(.trailing, 40) // room for the card's kind/delete buttons
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .trailing) {
+                    Button(action: add) {
+                        Image(systemName: "plus")
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.gray)
+                }
+                .padding(.trailing, 40) // room for the card's kind/delete buttons
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 5) {
@@ -171,7 +173,9 @@ private struct TodoListView: View {
             }
             .scrollIndicators(.never)
         }
-        .padding(10)
+        .padding(.horizontal, 11)
+        .padding(.top, 6)
+        .padding(.bottom, 10)
     }
 
     private func row(_ item: Binding<TodoItem>) -> some View {
