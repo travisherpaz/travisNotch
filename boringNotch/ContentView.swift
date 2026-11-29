@@ -93,8 +93,10 @@ struct ContentView: View {
         
         ZStack(alignment: .top) {
             VStack(spacing: 0) {
+                // Open: fill the notch height, content pinned to the top, so a short tab (Awake)
+                // stays attached to the bezel instead of being centered and floating below it.
                 let mainLayout = NotchLayout()
-                    .frame(alignment: .top)
+                    .frame(maxHeight: vm.notchState == .open ? .infinity : nil, alignment: .top)
                     .padding(
                         .horizontal,
                         vm.notchState == .open
