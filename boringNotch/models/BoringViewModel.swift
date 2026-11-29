@@ -226,8 +226,8 @@ class BoringViewModel: NSObject, ObservableObject {
         guard view == .notes else { return openNotchSize }
         let columns = noteCount > 4 ? 3 : 2
         let rows = CGFloat(max(1, (noteCount + columns - 1) / columns))
-        let rowHeight = columns == 3 ? notesSmallRowHeight : notesRowHeight
-        return CGSize(width: openNotchSize.width, height: notesChromeHeight + rowHeight * rows + 8 * (rows - 1))
+        return CGSize(width: columns == 3 ? notesWideNotchWidth : openNotchSize.width,
+                      height: notesChromeHeight + notesRowHeight * rows + 8 * (rows - 1))
     }
 
     func open() {

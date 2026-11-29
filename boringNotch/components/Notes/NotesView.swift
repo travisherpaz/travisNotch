@@ -8,7 +8,7 @@ import Defaults
 import SwiftUI
 
 /// Grid of up to `maxNoteCards` cards; each card is a rich-text note or a to-do list (toggled per card).
-/// 2 columns up to 4 cards, 3 columns from 5 (sizing in `BoringViewModel.openSize`).
+/// Cards keep one size: 2 columns up to 4 cards, 3 from 5; the notch grows to fit (`BoringViewModel.openSize`).
 struct NotesView: View {
     @Default(.noteCards) private var cards
 
@@ -29,18 +29,19 @@ struct NotesView: View {
                 }
             }
 
-            if cards.count < maxNoteCards {
-                Button {
-                    withAnimation(.smooth) { cards.append(NoteCard()) }
-                } label: {
-                    Image(systemName: "plus")
-                        .frame(maxHeight: .infinity)
-                        .frame(width: 28)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.08)))
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(.gray)
+            // Kept (invisible) at the max so the cards don't widen when it goes away.
+            Button {
+                withAnimation(.smooth) { cards.append(NoteCard()) }
+            } label: {
+                Image(systemName: "plus")
+                    .frame(maxHeight: .infinity)
+                    .frame(width: 28)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.08)))
             }
+            .buttonStyle(.plain)
+            .foregroundStyle(.gray)
+            .opacity(cards.count < maxNoteCards ? 1 : 0)
+            .disabled(cards.count >= maxNoteCards)
         }
         .padding(.top, 4)
     }

@@ -16,17 +16,20 @@ let shadowPadding: CGFloat = 20
 let openNotchSize: CGSize = .init(width: 640, height: 190)
 // Notes tab: rows are ~as tall as a note is wide (~290-300pt), so each note is near-square.
 let notesRowHeight: CGFloat = 295
-// Notes tab with 5+ cards: 3 columns of ~175pt-wide cards, kept near-square too.
-let notesSmallRowHeight: CGFloat = 175
 let maxNoteCards = 9
+// Notes cards keep one size: 2 columns up to 4 cards, then a 3rd column widens the notch, then rows grow
+// (3x3 at most). Card width in the 640pt notch: 640 - 2*31 insets - 36 (+ button) - 8 gap, halved.
+// ponytail: assumes the default cornerRadiusScaling insets (31pt); with it off, 3-column cards are ~5pt narrower.
+let notesCardWidth: CGFloat = (openNotchSize.width - 2 * 31 - 36 - 8) / 2
+let notesWideNotchWidth: CGFloat = openNotchSize.width + notesCardWidth + 8
 // Open-notch height outside the notes grid (header + paddings): 190pt notch held a 136pt row.
 let notesChromeHeight: CGFloat = openNotchSize.height - 136
 // System tab: 3x2 grid of cards, ~150pt per row.
 let systemNotchHeight: CGFloat = notesChromeHeight + 150 * 3 + 6 * 2
 // Awake tab: mode row 44 + timer row 26 + status line ~13 + spacing/top padding 16.
 let awakeNotchHeight: CGFloat = notesChromeHeight + 100
-let notesMaxNotchHeight: CGFloat = notesChromeHeight + notesRowHeight * 2 + 8
-let windowSize: CGSize = .init(width: openNotchSize.width, height: max(openNotchSize.height, notesMaxNotchHeight, systemNotchHeight) + shadowPadding)
+let notesMaxNotchHeight: CGFloat = notesChromeHeight + notesRowHeight * 3 + 8 * 2
+let windowSize: CGSize = .init(width: notesWideNotchWidth, height: max(openNotchSize.height, notesMaxNotchHeight, systemNotchHeight) + shadowPadding)
 let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: CGFloat, bottom: CGFloat)) = (opened: (top: 19, bottom: 24), closed: (top: 6, bottom: 14))
 
 enum MusicPlayerImageSizes {
