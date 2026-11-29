@@ -289,6 +289,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NoteCard.migrateIfNeeded()
         ClaudeUsageMonitor.shared.start()
 
         NotificationCenter.default.addObserver(

@@ -16,6 +16,9 @@ let shadowPadding: CGFloat = 20
 let openNotchSize: CGSize = .init(width: 640, height: 190)
 // Notes tab: rows are ~as tall as a note is wide (~290-300pt), so each note is near-square.
 let notesRowHeight: CGFloat = 295
+// Notes tab with 5+ cards: 3 columns of ~175pt-wide cards, kept near-square too.
+let notesSmallRowHeight: CGFloat = 175
+let maxNoteCards = 9
 // Open-notch height outside the notes grid (header + paddings): 190pt notch held a 136pt row.
 let notesChromeHeight: CGFloat = openNotchSize.height - 136
 // System tab: 3x2 grid of cards, ~150pt per row.

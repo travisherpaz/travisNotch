@@ -174,6 +174,8 @@ extension Defaults.Keys {
     // RTF per note (bold/underline); empty Data = empty note.
     static let notes = Key<[Data]>("notesRTF", default: [Data(), Data()])
     static let todos = Key<[TodoItem]>("todos", default: [])
+    // Replaces notesRTF + todos (migrated by NoteCard.migrateIfNeeded; the old keys are kept).
+    static let noteCards = Key<[NoteCard]>("noteCards", default: [])
 
     // MARK: Tabs
     static let tabOrder = Key<[NotchViews]>("tabOrder", default: [.home, .shelf, .notes, .system, .awake])

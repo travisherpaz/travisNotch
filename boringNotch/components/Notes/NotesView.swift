@@ -7,30 +7,31 @@ import Carbon.HIToolbox
 import Defaults
 import SwiftUI
 
-/// Card 0 of the grid is the to-do list; notes[0] is kept only as its slot so the
-/// grid/notch sizing keeps counting cards through `notes.count`.
+/// Grid of up to `maxNoteCards` cards; each card is a rich-text note or a to-do list (toggled per card).
+/// 2 columns up to 4 cards, 3 columns from 5 (sizing in `BoringViewModel.openSize`).
 struct NotesView: View {
-    @Default(.notes) private var notes
-    private let maxNotes = 4
+    @Default(.noteCards) private var cards
 
     var body: some View {
+        let columns = cards.count > 4 ? 3 : 2
         HStack(spacing: 8) {
             VStack(spacing: 8) {
-                ForEach(Array(stride(from: 0, to: notes.count, by: 2)), id: \.self) { row in
+                ForEach(Array(stride(from: 0, to: cards.count, by: columns)), id: \.self) { start in
                     HStack(spacing: 8) {
-                        noteCard(row)
-                        if row + 1 < notes.count {
-                            noteCard(row + 1)
-                        } else {
-                            Color.clear
+                        ForEach(start..<start + columns, id: \.self) { index in
+                            if index < cards.count {
+                                cardView(index)
+                            } else {
+                                Color.clear
+                            }
                         }
                     }
                 }
             }
 
-            if notes.count < maxNotes {
+            if cards.count < maxNoteCards {
                 Button {
-                    withAnimation(.smooth) { notes.append(Data()) }
+                    withAnimation(.smooth) { cards.append(NoteCard()) }
                 } label: {
                     Image(systemName: "plus")
                         .frame(maxHeight: .infinity)
@@ -44,49 +45,80 @@ struct NotesView: View {
         .padding(.top, 4)
     }
 
-    @ViewBuilder
-    private func noteCard(_ index: Int) -> some View {
-        if index == 0 {
-            TodoListView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.08)))
-        } else {
-            textNoteCard(index)
-        }
+    /// Looks the card up by id: the editor can read its binding after a removal, before ForEach rebuilds.
+    private func binding(_ id: UUID) -> Binding<NoteCard> {
+        Binding(
+            get: { cards.first { $0.id == id } ?? NoteCard(id: id) },
+            set: { card in
+                if let i = cards.firstIndex(where: { $0.id == id }) { cards[i] = card }
+            }
+        )
     }
 
-    private func textNoteCard(_ index: Int) -> some View {
-        // Bounds-checked binding: the editor can read its binding after a removal, before ForEach rebuilds.
-        let rtf = Binding(
-            get: { index < notes.count ? notes[index] : Data() },
-            set: { if index < notes.count { notes[index] = $0 } }
-        )
-        return RichNoteEditor(rtf: rtf)
-            .padding(6)
-            .overlay(alignment: .topLeading) {
-                if rtf.wrappedValue.isEmpty {
-                    Text("Note \(index)") // index 0 is the to-do card
-                        .font(.system(size: 12))
-                        .foregroundStyle(.gray)
-                        .padding(.horizontal, 11)
-                        .padding(.vertical, 6)
-                        .allowsHitTesting(false)
-                }
+    private func cardView(_ index: Int) -> some View {
+        let id = cards[index].id
+        let card = binding(id)
+        return Group {
+            if card.wrappedValue.isTodo {
+                TodoListView(todos: card.todos)
+            } else {
+                RichNoteEditor(rtf: card.rtf)
+                    .padding(6)
+                    .overlay(alignment: .topLeading) {
+                        if card.wrappedValue.rtf.isEmpty {
+                            Text("Note \(index + 1)")
+                                .font(.system(size: 12))
+                                .foregroundStyle(.gray)
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 6)
+                                .allowsHitTesting(false)
+                        }
+                    }
             }
-            .overlay(alignment: .topTrailing) {
-                if index > 0 { // the to-do card stays
+        }
+        .overlay(alignment: .topTrailing) {
+            HStack(spacing: 4) {
+                // The other kind's content is kept, so switching back restores it.
+                Button {
+                    withAnimation(.smooth) { card.wrappedValue.isTodo.toggle() }
+                } label: {
+                    Image(systemName: card.wrappedValue.isTodo ? "note.text" : "checklist")
+                }
+                .help(card.wrappedValue.isTodo ? "Use as note" : "Use as to-do list")
+                if cards.count > 1 {
                     Button {
-                        withAnimation(.smooth) { _ = notes.remove(at: index) }
+                        withAnimation(.smooth) { cards.removeAll { $0.id == id } }
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                     }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.gray)
-                    .padding(4)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.08)))
+            .buttonStyle(.plain)
+            .foregroundStyle(.gray)
+            .padding(4)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.08)))
+    }
+}
+
+/// One card of the notes grid. Both the note text and the to-do items are stored, so switching kinds
+/// never loses either.
+struct NoteCard: Codable, Hashable, Identifiable, Defaults.Serializable {
+    var id = UUID()
+    var isTodo = false
+    var rtf = Data()
+    var todos: [TodoItem] = []
+
+    /// First launch after the update: build `noteCards` from the old `notesRTF` (card 0 was the to-do
+    /// list, its RTF slot kept) and `todos` keys. The old keys stay untouched.
+    static func migrateIfNeeded() {
+        let key = Defaults.Keys.noteCards
+        guard key.suite.object(forKey: key.name) == nil else { return }
+        var cards = Defaults[.notes].enumerated().map { index, rtf in NoteCard(isTodo: index == 0, rtf: rtf) }
+        if cards.isEmpty { cards = [NoteCard(isTodo: true)] }
+        cards[0].todos = Defaults[.todos]
+        Defaults[.noteCards] = cards
     }
 }
 
@@ -98,7 +130,7 @@ struct TodoItem: Codable, Hashable, Identifiable, Defaults.Serializable {
 
 /// [ ] toggles done (dimmed + struck through); done items get a trash button to remove them one by one.
 private struct TodoListView: View {
-    @Default(.todos) private var todos
+    @Binding var todos: [TodoItem]
     @FocusState private var focused: UUID?
 
     var body: some View {
@@ -115,6 +147,7 @@ private struct TodoListView: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(.gray)
             }
+            .padding(.trailing, 40) // room for the card's kind/delete buttons
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 5) {
