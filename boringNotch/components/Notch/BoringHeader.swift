@@ -13,9 +13,10 @@ struct BoringHeader: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @StateObject var tvm = ShelfStateViewModel.shared
     var body: some View {
+        let leadingCount = leadingTabCount(closedNotchWidth: vm.closedNotchSize.width)
         HStack(spacing: 0) {
             HStack {
-                TabSelectionView()
+                TabSelectionView(leadingCount: leadingCount)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .opacity(vm.notchState == .closed ? 0 : 1)
@@ -33,7 +34,7 @@ struct BoringHeader: View {
 
             HStack(spacing: 4) {
                 if vm.notchState == .open {
-                    TabSelectionView(trailing: true)
+                    TabSelectionView(trailing: true, leadingCount: leadingCount)
                     if isHUDType(coordinator.sneakPeek.type) && coordinator.sneakPeek.show && Defaults[.showOpenNotchHUD] {
                         OpenNotchHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon)
                             .transition(.scale(scale: 0.8).combined(with: .opacity))

@@ -1206,6 +1206,7 @@ struct Appearance: View {
             Section {
                 let order = completeTabOrder(tabOrder)
                 let visible = visibleTabOrder(tabOrder, hidden: hiddenTabs)
+                let leadingCount = leadingTabCount(closedNotchWidth: getClosedNotchSize(screenUUID: coordinator.selectedScreenUUID).width)
                 ForEach(Array(order.enumerated()), id: \.element) { index, view in
                     if let tab = allTabs.first(where: { $0.view == view }) {
                         HStack {
@@ -1220,7 +1221,7 @@ struct Appearance: View {
                             Text(tab.label)
                             Spacer()
                             if let position = visible.firstIndex(of: view) {
-                                Text(position < leadingTabCount ? "Left of notch" : "Right of notch")
+                                Text(position < leadingCount ? "Left of notch" : "Right of notch")
                                     .foregroundStyle(.secondary)
                             } else {
                                 Text("Hidden")
@@ -1244,7 +1245,7 @@ struct Appearance: View {
             } header: {
                 Text("Tabs")
             } footer: {
-                Text("Switch a tab off to hide it (Home always stays). The first \(leadingTabCount) shown tabs sit left of the notch, the rest on the right.")
+                Text("Switch a tab off to hide it (Home always stays). As many shown tabs as fit beside this display's notch sit left of it, the rest on the right.")
             }
 
             Section {
