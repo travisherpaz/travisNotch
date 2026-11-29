@@ -38,19 +38,20 @@ struct NotesView: View {
                 }
             }
 
-            // Kept (invisible) at the max so the cards don't widen when it goes away.
-            Button {
-                changeCards { $0.append(NoteCard()) }
-            } label: {
-                Image(systemName: "plus")
-                    .frame(maxHeight: .infinity)
-                    .frame(width: 28)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.08)))
+            // Gone at the max; the notch narrows by its column (`openSize`), so cards keep their size.
+            if cards.count < maxNoteCards {
+                Button {
+                    changeCards { $0.append(NoteCard()) }
+                } label: {
+                    Image(systemName: "plus")
+                        .frame(maxHeight: .infinity)
+                        .frame(width: 28)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.08)))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.gray)
+                .transition(.opacity)
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(.gray)
-            .opacity(cards.count < maxNoteCards ? 1 : 0)
-            .disabled(cards.count >= maxNoteCards)
         }
         .padding(.top, 4)
     }

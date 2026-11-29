@@ -23,8 +23,9 @@ let maxNoteCards = 9
 let notesCardWidth: CGFloat = (openNotchSize.width - 2 * 31 - 36 - 8) / 2
 
 /// Open notes notch width for `columns` cards plus the + button, inside the open-notch side insets.
-func notesNotchWidth(columns: Int, inset: CGFloat) -> CGFloat {
-    2 * inset + CGFloat(columns) * notesCardWidth + CGFloat(columns - 1) * 8 + 8 + 28
+/// `addButton`: the 28pt add column (+ 8 spacing) right of the cards; gone once `maxNoteCards` is reached.
+func notesNotchWidth(columns: Int, inset: CGFloat, addButton: Bool = true) -> CGFloat {
+    2 * inset + CGFloat(columns) * notesCardWidth + CGFloat(columns - 1) * 8 + (addButton ? 8 + 28 : 0)
 }
 
 /// Horizontal inset of open-notch content (ContentView's corner padding + 12).

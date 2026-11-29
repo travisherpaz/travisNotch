@@ -229,7 +229,8 @@ class BoringViewModel: NSObject, ObservableObject {
         let columns = noteCount > 4 ? 3 : 2
         let rows = CGFloat(max(1, (noteCount + columns - 1) / columns))
         // Header + 8 stack spacing + 4 grid top padding + 12 bottom padding, then the rows.
-        return CGSize(width: notesNotchWidth(columns: columns, inset: openNotchHorizontalInset()),
+        return CGSize(width: notesNotchWidth(columns: columns, inset: openNotchHorizontalInset(),
+                                              addButton: noteCount < maxNoteCards),
                       height: headerHeight + 24 + notesRowHeight * rows + 8 * (rows - 1))
     }
 
