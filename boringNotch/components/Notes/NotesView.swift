@@ -10,7 +10,16 @@ import SwiftUI
 /// Grid of up to `maxNoteCards` cards; each card is a rich-text note or a to-do list (toggled per card).
 /// Cards keep one size: 2 columns up to 4 cards, 3 from 5; the notch grows to fit (`BoringViewModel.openSize`).
 struct NotesView: View {
+    @EnvironmentObject private var vm: BoringViewModel
     @Default(.noteCards) private var cards
+
+    /// Changes the cards and the notch size in one animation, so rows never squeeze or slide while it resizes.
+    private func changeCards(_ change: (inout [NoteCard]) -> Void) {
+        withAnimation(.smooth) {
+            change(&cards)
+            vm.refreshOpenSize()
+        }
+    }
 
     var body: some View {
         let columns = cards.count > 4 ? 3 : 2
@@ -22,7 +31,7 @@ struct NotesView: View {
                             if index < cards.count {
                                 cardView(index)
                             } else {
-                                Color.clear
+                                Color.clear.frame(width: notesCardWidth, height: notesRowHeight)
                             }
                         }
                     }
@@ -31,7 +40,7 @@ struct NotesView: View {
 
             // Kept (invisible) at the max so the cards don't widen when it goes away.
             Button {
-                withAnimation(.smooth) { cards.append(NoteCard()) }
+                changeCards { $0.append(NoteCard()) }
             } label: {
                 Image(systemName: "plus")
                     .frame(maxHeight: .infinity)
@@ -88,7 +97,7 @@ struct NotesView: View {
                 .help(card.wrappedValue.isTodo ? "Use as note" : "Use as to-do list")
                 if cards.count > 1 {
                     Button {
-                        withAnimation(.smooth) { cards.removeAll { $0.id == id } }
+                        changeCards { $0.removeAll { $0.id == id } }
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                     }
@@ -98,7 +107,7 @@ struct NotesView: View {
             .foregroundStyle(.gray)
             .padding(4)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(width: notesCardWidth, height: notesRowHeight)
         .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.08)))
     }
 }
@@ -343,6 +352,7 @@ private final class NoteTextView: NSTextView {
 
 #Preview {
     NotesView()
+        .environmentObject(BoringViewModel())
         .frame(width: 600, height: 140)
         .padding()
         .background(.black)

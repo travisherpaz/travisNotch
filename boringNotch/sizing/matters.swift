@@ -17,19 +17,29 @@ let openNotchSize: CGSize = .init(width: 640, height: 190)
 // Notes tab: rows are ~as tall as a note is wide (~290-300pt), so each note is near-square.
 let notesRowHeight: CGFloat = 295
 let maxNoteCards = 9
-// Notes cards keep one size: 2 columns up to 4 cards, then a 3rd column widens the notch, then rows grow
-// (3x3 at most). Card width in the 640pt notch: 640 - 2*31 insets - 36 (+ button) - 8 gap, halved.
-// ponytail: assumes the default cornerRadiusScaling insets (31pt); with it off, 3-column cards are ~5pt narrower.
+// Notes cards have a fixed size (the 2x2 size in a 640pt notch: 640 - 2*31 insets - 36 for the + button
+// - 8 gap, halved) so adding/removing a row never squeezes or stretches the others; the notch grows to fit:
+// 2 columns up to 4 cards, 3 from 5, rows after that (3x3 at most).
 let notesCardWidth: CGFloat = (openNotchSize.width - 2 * 31 - 36 - 8) / 2
-let notesWideNotchWidth: CGFloat = openNotchSize.width + notesCardWidth + 8
+
+/// Open notes notch width for `columns` cards plus the + button, inside the open-notch side insets.
+func notesNotchWidth(columns: Int, inset: CGFloat) -> CGFloat {
+    2 * inset + CGFloat(columns) * notesCardWidth + CGFloat(columns - 1) * 8 + 8 + 28
+}
+
+/// Horizontal inset of open-notch content (ContentView's corner padding + 12).
+@MainActor func openNotchHorizontalInset() -> CGFloat {
+    (Defaults[.cornerRadiusScaling] ? cornerRadiusInsets.opened.top : cornerRadiusInsets.opened.bottom) + 12
+}
 // Open-notch height outside the notes grid (header + paddings): 190pt notch held a 136pt row.
 let notesChromeHeight: CGFloat = openNotchSize.height - 136
 // System tab: 3x2 grid of cards, ~150pt per row.
 let systemNotchHeight: CGFloat = notesChromeHeight + 150 * 3 + 6 * 2
 // Awake tab: mode row 44 + timer row 26 + status line ~13 + spacing/top padding 16.
 let awakeNotchHeight: CGFloat = notesChromeHeight + 100
-let notesMaxNotchHeight: CGFloat = notesChromeHeight + notesRowHeight * 3 + 8 * 2
-let windowSize: CGSize = .init(width: notesWideNotchWidth, height: max(openNotchSize.height, notesMaxNotchHeight, systemNotchHeight) + shadowPadding)
+// Window room for a 3x3 notes grid under a header up to 50pt (notched displays are ~32-38pt).
+let notesMaxNotchHeight: CGFloat = 50 + 24 + notesRowHeight * 3 + 8 * 2
+let windowSize: CGSize = .init(width: notesNotchWidth(columns: 3, inset: cornerRadiusInsets.opened.bottom + 12), height: max(openNotchSize.height, notesMaxNotchHeight, systemNotchHeight) + shadowPadding)
 let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: CGFloat, bottom: CGFloat)) = (opened: (top: 19, bottom: 24), closed: (top: 6, bottom: 14))
 
 enum MusicPlayerImageSizes {

@@ -29,8 +29,7 @@ let tabButtonWidth: CGFloat = 44
 /// How many tabs fit left of the hardware notch without going under it (4 with a 224pt notch);
 /// the rest sit right of it, before the settings icon. Mirrors ContentView's open-notch insets.
 @MainActor func leadingTabCount(closedNotchWidth: CGFloat) -> Int {
-    let inset = (Defaults[.cornerRadiusScaling] ? cornerRadiusInsets.opened.top : cornerRadiusInsets.opened.bottom) + 12
-    let room = (openNotchSize.width - 2 * inset - closedNotchWidth) / 2
+    let room = (openNotchSize.width - 2 * openNotchHorizontalInset() - closedNotchWidth) / 2
     return max(1, Int(room / tabButtonWidth))
 }
 

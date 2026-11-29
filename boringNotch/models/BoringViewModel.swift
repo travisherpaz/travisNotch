@@ -92,7 +92,7 @@ class BoringViewModel: NSObject, ObservableObject {
             .sink { [weak self] view, noteCount in
                 guard let self, self.notchState == .open else { return }
                 withAnimation(.smooth) {
-                    self.notchSize = Self.openSize(view: view, noteCount: noteCount)
+                    self.notchSize = Self.openSize(view: view, noteCount: noteCount, headerHeight: self.openHeaderHeight)
                 }
             }
             .store(in: &cancellables)
@@ -220,18 +220,31 @@ class BoringViewModel: NSObject, ObservableObject {
         return false
     }
 
-    private static func openSize(view: NotchViews, noteCount: Int) -> CGSize {
+    /// `headerHeight`: the open header row (follows the closed notch height), needed for the notes grid's
+    /// fixed-size cards.
+    private static func openSize(view: NotchViews, noteCount: Int, headerHeight: CGFloat) -> CGSize {
         if view == .system { return CGSize(width: openNotchSize.width, height: systemNotchHeight) }
         if view == .awake { return CGSize(width: openNotchSize.width, height: awakeNotchHeight) }
         guard view == .notes else { return openNotchSize }
         let columns = noteCount > 4 ? 3 : 2
         let rows = CGFloat(max(1, (noteCount + columns - 1) / columns))
-        return CGSize(width: columns == 3 ? notesWideNotchWidth : openNotchSize.width,
-                      height: notesChromeHeight + notesRowHeight * rows + 8 * (rows - 1))
+        // Header + 8 stack spacing + 4 grid top padding + 12 bottom padding, then the rows.
+        return CGSize(width: notesNotchWidth(columns: columns, inset: openNotchHorizontalInset()),
+                      height: headerHeight + 24 + notesRowHeight * rows + 8 * (rows - 1))
+    }
+
+    private var openHeaderHeight: CGFloat { max(24, effectiveClosedNotchHeight) }
+
+    /// Resize the open notch now, inside the caller's animation. Card add/remove calls this so the notch and
+    /// the grid change in one transaction; the Defaults publisher below only lands a runloop later.
+    func refreshOpenSize() {
+        guard notchState == .open else { return }
+        notchSize = Self.openSize(view: coordinator.currentView, noteCount: Defaults[.noteCards].count,
+                                  headerHeight: openHeaderHeight)
     }
 
     func open() {
-        self.notchSize = Self.openSize(view: coordinator.currentView, noteCount: Defaults[.noteCards].count)
+        self.notchSize = Self.openSize(view: coordinator.currentView, noteCount: Defaults[.noteCards].count, headerHeight: openHeaderHeight)
         self.notchState = .open
         
         // Force music information update when notch is opened
