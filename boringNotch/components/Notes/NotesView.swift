@@ -113,8 +113,9 @@ struct NoteCard: Codable, Hashable, Identifiable, Defaults.Serializable {
     /// First launch after the update: build `noteCards` from the old `notesRTF` (card 0 was the to-do
     /// list, its RTF slot kept) and `todos` keys. The old keys stay untouched.
     static func migrateIfNeeded() {
-        let key = Defaults.Keys.noteCards
-        guard key.suite.object(forKey: key.name) == nil else { return }
+        // Not `suite.object(forKey:) == nil`: Defaults registers the [] default, so that is never nil.
+        // The grid never lets the last card go, so empty means not migrated yet.
+        guard Defaults[.noteCards].isEmpty else { return }
         var cards = Defaults[.notes].enumerated().map { index, rtf in NoteCard(isTodo: index == 0, rtf: rtf) }
         if cards.isEmpty { cards = [NoteCard(isTodo: true)] }
         cards[0].todos = Defaults[.todos]
