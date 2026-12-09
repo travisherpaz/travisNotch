@@ -18,6 +18,7 @@ struct SystemView: View {
     @State private var cpuHistory: [Double] = []
     @State private var downloadHistory: [Double] = []
     @State private var uploadHistory: [Double] = []
+    @State private var cpuTemp: Double?
     @State private var ssd: Double?
     @State private var batteryTemp: Double?
     @State private var fans: [Double] = []
@@ -54,6 +55,7 @@ struct SystemView: View {
                 append(Double(stats.downloadPerSecond), to: &downloadHistory)
                 append(Double(stats.uploadPerSecond), to: &uploadHistory)
                 let thermal = await XPCHelperClient.shared.systemStats()
+                cpuTemp = thermal.cpu
                 ssd = thermal.ssd
                 batteryTemp = thermal.battery
                 fans = thermal.fans
@@ -66,11 +68,12 @@ struct SystemView: View {
     // Form per job: single value vs a limit → hero number + meter; value over time → hero + line;
     // one whole split into parts → segmented bar + legend. Status colors always ship with a label.
 
-    /// SSD temperature (colored by its throttle point), plus fans.
+    /// CPU temperature (same reading as Macs Fan Control's "CPU Core Average"), SSD, plus fans.
     private var thermalCard: some View {
-        let status = ssd.map { Status($0, warn: 60, critical: 70, labels: ("Normal", "Warm", "Hot")) } // SSDs throttle ~70°C
-        return card("thermometer.medium", "SSD", status: status) {
-            hero(ssd.map { String(format: "%.1f°C", $0) } ?? "--", color: status?.color ?? .primary)
+        let status = cpuTemp.map { Status($0, warn: 80, critical: 95, labels: ("Normal", "Warm", "Hot")) } // Apple Silicon throttles ~100°C
+        return card("thermometer.medium", "Temp", status: status) {
+            hero(cpuTemp.map { String(format: "%.1f°C", $0) } ?? "--", sub: "CPU", color: status?.color ?? .primary)
+            detail("SSD", ssd.map { String(format: "%.1f°C", $0) } ?? "--")
             ForEach(fans.indices, id: \.self) { detail("Fan \($0 + 1)", "\(Int(fans[$0])) rpm") }
             HStack(spacing: 4) {
                 ForEach(presets, id: \.0) { id, title in
