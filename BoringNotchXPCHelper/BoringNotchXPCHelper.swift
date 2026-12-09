@@ -202,9 +202,13 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
 
     @objc func systemStats(with reply: @escaping (NSNumber?, NSNumber?, NSNumber?, [NSNumber]) -> Void) {
         guard let smc = SMC() else { reply(nil, nil, nil, []); return }
-        // Te05/Te0S: the sensors Macs Fan Control's "CPU Core Average" tracks on M4 Pro (matched over 6 samples, within ~0.3°C).
-        // The Tp* keys read a constant 40.0 here, so they are left out. Other chips may use other keys: no reading → "--".
-        let cores = ["Te05", "Te0S"].compactMap { smc.temperature($0) }
+        // CPU: the per-core sensors Macs Fan Control averages as "CPU Core Average" on M4 Pro (Te* = efficiency, Tp* = performance),
+        // matched by sampling both side by side: within ~0.5°C idle and ~0.3°C under load. A power-gated core reads exactly
+        // 40.0 (a placeholder, not a temperature), so those are skipped. Other chips may use other keys: no reading → "--".
+        // ponytail: 5 of the 8 performance cores only; add their keys if load readings drift from MFC.
+        let cores = ["Te05", "Te0S", "Tp01", "Tp0H", "Tp0P", "Tp0X", "Tp1j"]
+            .compactMap { smc.temperature($0) }
+            .filter { abs($0 - 40) > 0.001 }
         let cpu: NSNumber? = cores.isEmpty ? nil : NSNumber(value: cores.reduce(0, +) / Double(cores.count))
         // TH0x: internal SSD (matched NVMe SMART on M4 Pro). TB0T: battery.
         reply(cpu,
