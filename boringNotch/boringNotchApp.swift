@@ -291,6 +291,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NoteCard.migrateIfNeeded()
         ClaudeUsageMonitor.shared.start()
+        ScreenTimeTracker.shared.start()
 
         NotificationCenter.default.addObserver(
             self,

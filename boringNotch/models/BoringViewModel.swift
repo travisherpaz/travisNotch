@@ -87,12 +87,14 @@ class BoringViewModel: NSObject, ObservableObject {
             .store(in: &cancellables)
 
         // Use the published values: $currentView fires on willSet, before the property changes.
-        Publishers.CombineLatest(coordinator.$currentView, Defaults.publisher(.noteCards).map(\.newValue.count))
+        Publishers.CombineLatest3(coordinator.$currentView, Defaults.publisher(.noteCards).map(\.newValue.count),
+                                  Defaults.publisher(.systemCards).map(\.newValue.count))
             .receive(on: RunLoop.main)
-            .sink { [weak self] view, noteCount in
+            .sink { [weak self] view, noteCount, systemCards in
                 guard let self, self.notchState == .open else { return }
                 withAnimation(.smooth) {
-                    self.notchSize = Self.openSize(view: view, noteCount: noteCount, headerHeight: self.openHeaderHeight)
+                    self.notchSize = Self.openSize(view: view, noteCount: noteCount, systemCardCount: systemCards,
+                                                   headerHeight: self.openHeaderHeight)
                 }
             }
             .store(in: &cancellables)
@@ -222,8 +224,8 @@ class BoringViewModel: NSObject, ObservableObject {
 
     /// `headerHeight`: the open header row (follows the closed notch height), needed for the notes grid's
     /// fixed-size cards.
-    private static func openSize(view: NotchViews, noteCount: Int, headerHeight: CGFloat) -> CGSize {
-        if view == .system { return CGSize(width: openNotchSize.width, height: systemNotchHeight) }
+    private static func openSize(view: NotchViews, noteCount: Int, systemCardCount: Int, headerHeight: CGFloat) -> CGSize {
+        if view == .system { return CGSize(width: openNotchSize.width, height: systemNotchHeight(cards: systemCardCount)) }
         if view == .awake { return CGSize(width: openNotchSize.width, height: awakeNotchHeight) }
         guard view == .notes else { return openNotchSize }
         let columns = noteCount > 4 ? 3 : 2
@@ -241,11 +243,12 @@ class BoringViewModel: NSObject, ObservableObject {
     func refreshOpenSize() {
         guard notchState == .open else { return }
         notchSize = Self.openSize(view: coordinator.currentView, noteCount: Defaults[.noteCards].count,
-                                  headerHeight: openHeaderHeight)
+                                  systemCardCount: Defaults[.systemCards].count, headerHeight: openHeaderHeight)
     }
 
     func open() {
-        self.notchSize = Self.openSize(view: coordinator.currentView, noteCount: Defaults[.noteCards].count, headerHeight: openHeaderHeight)
+        self.notchSize = Self.openSize(view: coordinator.currentView, noteCount: Defaults[.noteCards].count,
+                                       systemCardCount: Defaults[.systemCards].count, headerHeight: openHeaderHeight)
         self.notchState = .open
         
         // Force music information update when notch is opened

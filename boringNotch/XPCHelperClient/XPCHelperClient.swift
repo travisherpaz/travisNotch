@@ -299,6 +299,42 @@ final class XPCHelperClient: NSObject {
         }
     }
 
+    /// `lsof -F pcn` report of listening TCP ports, nil if the helper is unreachable.
+    nonisolated func listeningPorts() async -> String? {
+        do {
+            let service = await MainActor.run { ensureRemoteService() }
+            return try await service.withContinuation { service, continuation in
+                service.listeningPorts { continuation.resume(returning: $0) }
+            }
+        } catch {
+            return nil
+        }
+    }
+
+    /// `system_profiler SPBluetoothDataType -json` output, nil on failure.
+    nonisolated func bluetoothDevices() async -> Data? {
+        do {
+            let service = await MainActor.run { ensureRemoteService() }
+            return try await service.withContinuation { service, continuation in
+                service.bluetoothDevices { continuation.resume(returning: $0) }
+            }
+        } catch {
+            return nil
+        }
+    }
+
+    /// Returns nil on success, otherwise an error message.
+    nonisolated func terminateProcess(_ pid: Int32) async -> String? {
+        do {
+            let service = await MainActor.run { ensureRemoteService() }
+            return try await service.withContinuation { service, continuation in
+                service.terminateProcess(pid) { continuation.resume(returning: $0) }
+            }
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
     /// For app termination: the async path hops to the main actor, which is busy terminating.
     nonisolated func resetFansToAutoSync() {
         syncProxy { $0.setFanPreset("auto") { _ in } }

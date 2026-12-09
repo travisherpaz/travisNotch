@@ -27,5 +27,10 @@ import Foundation
     func setSleepDisabled(_ disabled: Bool, with reply: @escaping (String?) -> Void)
     // System tab: Claude plan usage JSON (as Claude Code's /usage), or an error message
     func claudeUsage(with reply: @escaping (Data?, String?) -> Void)
+    // System tab: `lsof` report of listening TCP ports (-F pcn), `system_profiler SPBluetoothDataType -json`,
+    // and SIGTERM for a process listed by the former
+    func listeningPorts(with reply: @escaping (String?) -> Void)
+    func bluetoothDevices(with reply: @escaping (Data?) -> Void)
+    func terminateProcess(_ pid: Int32, with reply: @escaping (String?) -> Void)
 }
 

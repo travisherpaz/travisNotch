@@ -181,6 +181,15 @@ extension Defaults.Keys {
     static let tabOrder = Key<[NotchViews]>("tabOrder", default: [.home, .shelf, .notes, .system, .awake])
     static let hiddenTabs = Key<[NotchViews]>("hiddenTabs", default: [.shelf])
     
+    // MARK: System tab
+    static let systemCards = Key<[SystemCard]>(
+        "systemCards",
+        default: [.thermal, .cpu, .memory, .storage, .battery, .network, .claude, .diskIO, .bluetooth]
+    )
+    static let worldClockZones = Key<[String]>("worldClockZones", default: ["America/Los_Angeles", "America/New_York", "Europe/London"])
+    // Seconds the screen was on and unlocked, per local day ("yyyy-MM-dd"); see ScreenTimeTracker.
+    static let screenTimeDays = Key<[String: Double]>("screenTimeDays", default: [:])
+
     // MARK: Calendar
     static let calendarSelectionState = Key<CalendarSelectionState>("calendarSelectionState", default: .all)
     static let hideAllDayEvents = Key<Bool>("hideAllDayEvents", default: false)

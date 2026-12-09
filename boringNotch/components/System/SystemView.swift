@@ -4,6 +4,7 @@
 //
 
 import Charts
+import Defaults
 import IOKit
 import Network
 import SwiftUI
@@ -11,10 +12,10 @@ import SwiftUI
 struct SystemView: View {
     /// Preset applied this session. The app resets fans to "auto" on quit when it isn't.
     @MainActor static var fanPreset = "auto"
-    private static let historyLength = 30 // 2s samples: one minute
+    static let historyLength = 30 // 2s samples: one minute
 
     @State private var sampler = SystemSampler()
-    @State private var stats = SystemSampler.Stats()
+    @State var stats = SystemSampler.Stats()
     @State private var cpuHistory: [Double] = []
     @State private var downloadHistory: [Double] = []
     @State private var uploadHistory: [Double] = []
@@ -26,41 +27,85 @@ struct SystemView: View {
     @State private var applying: String?
     @State private var error: String?
     @ObservedObject private var claudeMonitor = ClaudeUsageMonitor.shared
+    @Default(.systemCards) private var shownCards
+    @Default(.worldClockZones) var clockZones
+    // Optional cards (see SystemCards.swift). Each is only polled while it is shown.
+    @State var diskReadHistory: [Double] = []
+    @State var diskWriteHistory: [Double] = []
+    @State var ports: [ListeningPort] = []
+    @State var armedPID: Int32?
+    @State var bluetooth: [BluetoothDevice]?
+    @State var markets = MarketQuotes()
+    @State var screenTime: [Double] = []
 
     private let presets = [("auto", "Auto"), ("3500", "3500"), ("4500", "4500"), ("max", "Max")]
 
     var body: some View {
-        Grid(horizontalSpacing: 6, verticalSpacing: 6) {
-            GridRow {
-                thermalCard
-                cpuCard
-                memoryCard
-            }
-            GridRow {
-                storageCard
-                batteryCard
-                networkCard
-            }
-            GridRow {
-                claudeCard
-                comingSoonCard
-                comingSoonCard
+        let cards = SystemCard.allCases.filter(shownCards.contains)
+        Group {
+            if cards.isEmpty {
+                Text("No cards shown. Turn some on in Settings → Appearance.")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.gray)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+                    ForEach(Array(stride(from: 0, to: cards.count, by: 3)), id: \.self) { start in
+                        GridRow {
+                            ForEach(cards[start..<min(start + 3, cards.count)], id: \.self) { cardView($0) }
+                        }
+                    }
+                }
             }
         }
         .padding(.top, 4)
         .task {
+            var refreshed: [SystemCard: Date] = [:]
+            /// True when `card` is shown and its data is older than `seconds`.
+            func due(_ card: SystemCard, every seconds: TimeInterval) -> Bool {
+                guard Defaults[.systemCards].contains(card),
+                      Date().timeIntervalSince(refreshed[card] ?? .distantPast) >= seconds else { return false }
+                refreshed[card] = Date()
+                return true
+            }
             while !Task.isCancelled {
                 stats = sampler.sample()
                 append(stats.cpuUser + stats.cpuSystem, to: &cpuHistory)
                 append(Double(stats.downloadPerSecond), to: &downloadHistory)
                 append(Double(stats.uploadPerSecond), to: &uploadHistory)
+                append(Double(stats.diskReadPerSecond), to: &diskReadHistory)
+                append(Double(stats.diskWritePerSecond), to: &diskWriteHistory)
                 let thermal = await XPCHelperClient.shared.systemStats()
                 cpuTemp = thermal.cpu
                 ssd = thermal.ssd
                 batteryTemp = thermal.battery
                 fans = thermal.fans
+                if due(.screenTime, every: 0) { screenTime = ScreenTimeTracker.shared.recentDays(7) }
+                if due(.ports, every: 4) { ports = SystemData.parsePorts(await XPCHelperClient.shared.listeningPorts() ?? "") }
+                if due(.bluetooth, every: 60) {
+                    bluetooth = await XPCHelperClient.shared.bluetoothDevices().map(SystemData.parseBluetooth) ?? bluetooth ?? []
+                }
+                if due(.markets, every: 120) { markets = await MarketsClient.fetch(previous: markets) }
                 try? await Task.sleep(for: .seconds(2))
             }
+        }
+    }
+
+    @ViewBuilder private func cardView(_ card: SystemCard) -> some View {
+        switch card {
+        case .thermal: thermalCard
+        case .cpu: cpuCard
+        case .memory: memoryCard
+        case .storage: storageCard
+        case .battery: batteryCard
+        case .network: networkCard
+        case .claude: claudeCard
+        case .diskIO: diskCard
+        case .bluetooth: bluetoothCard
+        case .ports: portsCard
+        case .clocks: clocksCard
+        case .markets: marketsCard
+        case .screenTime: screenTimeCard
         }
     }
 
@@ -192,19 +237,11 @@ struct SystemView: View {
         }
     }
 
-    private var comingSoonCard: some View {
-        Text("Coming soon")
-            .font(.system(size: 11, weight: .medium))
-            .foregroundStyle(.gray)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.04)))
-    }
-
     private static func resetText(_ date: Date) -> String { ClaudeUsage.resetText(date, prefix: "in ") }
 
     // MARK: - Building blocks
 
-    private func card<Content: View>(_ icon: String, _ title: String, status: Status?, @ViewBuilder content: () -> Content) -> some View {
+    func card<Content: View>(_ icon: String, _ title: String, status: Status?, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 4) {
                 Label(title, systemImage: icon)
@@ -225,7 +262,7 @@ struct SystemView: View {
         .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.08)))
     }
 
-    private func hero(_ value: String, sub: String? = nil, color: Color = .primary) -> some View {
+    func hero(_ value: String, sub: String? = nil, color: Color = .primary) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(value)
                 .font(.system(size: 22, weight: .semibold, design: .rounded))
@@ -239,7 +276,7 @@ struct SystemView: View {
         }
     }
 
-    private func detail(_ name: String, _ value: String) -> some View {
+    func detail(_ name: String, _ value: String) -> some View {
         HStack(spacing: 4) {
             Text(name).foregroundStyle(.gray)
             Spacer(minLength: 4)
@@ -250,7 +287,7 @@ struct SystemView: View {
     }
 
     /// Swatch carries the series identity; the text stays in text colors.
-    private func legend(_ color: Color, _ name: String, _ value: String) -> some View {
+    func legend(_ color: Color, _ name: String, _ value: String) -> some View {
         HStack(spacing: 4) {
             RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 8, height: 8)
             Text(name).foregroundStyle(.gray)
@@ -268,8 +305,8 @@ struct SystemView: View {
         if history.count > Self.historyLength { history.removeFirst(history.count - Self.historyLength) }
     }
 
-    private func percent(_ value: Double) -> String { String(format: "%.1f%%", value) }
-    private func bytes(_ value: Int64) -> String { ByteCountFormatter.string(fromByteCount: value, countStyle: .file) }
+    func percent(_ value: Double) -> String { String(format: "%.1f%%", value) }
+    func bytes(_ value: Int64) -> String { ByteCountFormatter.string(fromByteCount: value, countStyle: .file) }
     /// RAM is sized in binary units (24 GB, not 25.77 GB).
     private func memory(_ value: Int64) -> String { ByteCountFormatter.string(fromByteCount: value, countStyle: .memory) }
 
@@ -393,7 +430,7 @@ final class ClaudeUsageMonitor: ObservableObject {
 }
 
 /// Dark-mode steps of the reference categorical palette (validated: CVD ΔE 9.4 on dark) and its status colors.
-private enum Palette {
+enum Palette {
     static let series1 = Color(rgb: 0x3987E5) // blue
     static let series2 = Color(rgb: 0xD95926) // orange
     static let series3 = Color(rgb: 0x199E70) // aqua
@@ -409,7 +446,7 @@ private extension Color {
 }
 
 /// Per-metric thresholds: each card passes the levels that actually matter for it.
-private enum Status {
+enum Status {
     case normal(String), warning(String), critical(String)
 
     init(_ value: Double, warn: Double, critical: Double, labels: (String, String, String)) {
@@ -470,7 +507,7 @@ private struct SegmentedBar: View {
 }
 
 /// Lines over the last `length` samples; several series share one y scale (never a second axis).
-private struct Sparkline: View {
+struct Sparkline: View {
     let series: [([Double], Color)]
     let length: Int
     let maxValue: Double?
@@ -517,10 +554,12 @@ final class SystemSampler {
         var networkName = "Network"
         var localIP: String?
         var uploadPerSecond: Int64 = 0, downloadPerSecond: Int64 = 0
+        var diskReadPerSecond: Int64 = 0, diskWritePerSecond: Int64 = 0
     }
 
     private var lastCPUTicks: [UInt32]?
     private var lastNetwork: (bytesIn: UInt64, bytesOut: UInt64, time: Date)?
+    private var lastDisk: (read: UInt64, written: UInt64, time: Date)?
     private let pathMonitor = NWPathMonitor()
     private var path: NWPath?
 
@@ -538,6 +577,7 @@ final class SystemSampler {
         sampleStorage(into: &stats)
         sampleBattery(into: &stats)
         sampleNetwork(into: &stats)
+        sampleDisk(into: &stats)
         return stats
     }
 
@@ -612,6 +652,28 @@ final class SystemSampler {
         if let raw = data["AppleRawMaxCapacity"] as? Double, let design = data["DesignCapacity"] as? Double, design > 0 {
             stats.batteryHealth = raw / design * 100
         }
+    }
+
+    /// Bytes read/written since boot, summed over every block storage driver (external disks included).
+    private func sampleDisk(into stats: inout Stats) {
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOBlockStorageDriver"), &iterator) == KERN_SUCCESS else { return }
+        defer { IOObjectRelease(iterator) }
+        var read: UInt64 = 0, written: UInt64 = 0
+        while case let service = IOIteratorNext(iterator), service != 0 {
+            defer { IOObjectRelease(service) }
+            guard let counters = IORegistryEntryCreateCFProperty(service, "Statistics" as CFString, kCFAllocatorDefault, 0)?
+                .takeRetainedValue() as? [String: Any] else { continue }
+            read += (counters["Bytes (Read)"] as? NSNumber)?.uint64Value ?? 0
+            written += (counters["Bytes (Write)"] as? NSNumber)?.uint64Value ?? 0
+        }
+        let now = Date()
+        defer { lastDisk = (read, written, now) }
+        // A drive that went away makes the sum drop: that sample reads 0.
+        guard let last = lastDisk, read >= last.read, written >= last.written else { return }
+        let seconds = max(now.timeIntervalSince(last.time), 0.1)
+        stats.diskReadPerSecond = Int64(Double(read - last.read) / seconds)
+        stats.diskWritePerSecond = Int64(Double(written - last.written) / seconds)
     }
 
     private func sampleNetwork(into stats: inout Stats) {

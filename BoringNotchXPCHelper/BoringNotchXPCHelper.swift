@@ -263,6 +263,26 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
         }
     }
 
+    @objc func listeningPorts(with reply: @escaping (String?) -> Void) {
+        DispatchQueue.global(qos: .utility).async {
+            // lsof exits 1 when nothing listens; an empty report is still a valid answer.
+            let (status, output) = Self.run("/usr/sbin/lsof", ["-nP", "-iTCP", "-sTCP:LISTEN", "-F", "pcn"])
+            reply(status == -1 ? nil : output)
+        }
+    }
+
+    @objc func bluetoothDevices(with reply: @escaping (Data?) -> Void) {
+        DispatchQueue.global(qos: .utility).async {
+            let (status, output) = Self.run("/usr/sbin/system_profiler", ["SPBluetoothDataType", "-json"])
+            reply(status == 0 ? Data(output.utf8) : nil)
+        }
+    }
+
+    /// Runs as the user, so it can only stop the user's own processes. pid <= 1 would hit launchd or a process group.
+    @objc func terminateProcess(_ pid: Int32, with reply: @escaping (String?) -> Void) {
+        reply(pid > 1 && kill(pid, SIGTERM) == 0 ? nil : "Couldn't stop process \(pid)")
+    }
+
     /// Fans and lid-closed sleep need root: install a setuid-root copy of this helper outside the app
     /// bundle (rebuilds would replace an in-bundle copy). Asks for the admin password on first use and
     /// again whenever the helper binary changes.
@@ -290,8 +310,10 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
         process.standardOutput = pipe
         process.standardError = pipe
         do { try process.run() } catch { return (-1, error.localizedDescription) }
+        // Drain the pipe before waiting: a child writing more than the 64 KB pipe buffer would block forever.
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
-        let output = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        let output = String(data: data, encoding: .utf8) ?? ""
         return (process.terminationStatus, output.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 }

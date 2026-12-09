@@ -32,6 +32,48 @@ public enum NotchViews: String, Defaults.Serializable {
     case awake
 }
 
+/// Cards of the System tab, in display order. The ones shown are `Defaults[.systemCards]`.
+enum SystemCard: String, CaseIterable, Defaults.Serializable {
+    case thermal, cpu, memory, storage, battery, network, claude
+    case diskIO, bluetooth, ports, clocks, markets, screenTime
+
+    var title: String {
+        switch self {
+        case .thermal: "Temp"
+        case .cpu: "CPU"
+        case .memory: "Memory"
+        case .storage: "Storage"
+        case .battery: "Battery"
+        case .network: "Network"
+        case .claude: "Claude"
+        case .diskIO: "Disk I/O"
+        case .bluetooth: "Bluetooth"
+        case .ports: "Ports"
+        case .clocks: "World clock"
+        case .markets: "Markets"
+        case .screenTime: "Screen time"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .thermal: "thermometer.medium"
+        case .cpu: "cpu"
+        case .memory: "memorychip"
+        case .storage: "internaldrive"
+        case .battery: "battery.75percent"
+        case .network: "network"
+        case .claude: "sparkle"
+        case .diskIO: "speedometer"
+        case .bluetooth: "headphones"
+        case .ports: "server.rack"
+        case .clocks: "clock"
+        case .markets: "chart.line.uptrend.xyaxis"
+        case .screenTime: "hourglass"
+        }
+    }
+}
+
 enum SettingsEnum {
     case general
     case about
