@@ -18,6 +18,8 @@ let appVersion = "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as
 let temporaryDirectory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
 let spacing: CGFloat = 16
 
+extension WorldClockCity: Defaults.Serializable {}
+
 struct CustomVisualizer: Codable, Hashable, Equatable, Defaults.Serializable {
     let UUID: UUID
     var name: String
@@ -186,7 +188,10 @@ extension Defaults.Keys {
         "systemCards",
         default: [.thermal, .cpu, .memory, .storage, .battery, .network, .claude, .diskIO, .bluetooth]
     )
+    // Legacy list of zone ids: still read until the user first edits the city list (worldClockCities is nil), never deleted.
     static let worldClockZones = Key<[String]>("worldClockZones", default: ["America/Los_Angeles", "America/New_York", "Europe/London"])
+    // Cities with the name the user picked; nil = not edited yet, fall back to worldClockZones.
+    static let worldClockCities = Key<[WorldClockCity]?>("worldClockCities", default: nil)
     // Seconds the screen was on and unlocked, per local day ("yyyy-MM-dd"); see ScreenTimeTracker.
     static let screenTimeDays = Key<[String: Double]>("screenTimeDays", default: [:])
 

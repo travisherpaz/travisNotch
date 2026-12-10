@@ -20,6 +20,12 @@ struct BluetoothDevice: Equatable, Identifiable {
     var id: String { name }
 }
 
+/// A World clock entry: `name` is what the user picked ("Pennsylvania"), `zone` the IANA identifier that sets the time.
+struct WorldClockCity: Codable, Hashable {
+    let name: String
+    let zone: String
+}
+
 struct Quote: Equatable {
     let price: Double
     /// 24h change in percent.
@@ -98,37 +104,26 @@ enum SystemData {
         return quotes
     }
 
-    /// "Seoul", "new york" or "America/New_York" → the tz identifier; nil if no zone matches.
-    static func resolveZone(_ name: String) -> String? {
-        let wanted = name.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: " ", with: "_")
-        guard !wanted.isEmpty else { return nil }
-        let identifiers = TimeZone.knownTimeZoneIdentifiers
-        return identifiers.first { $0.lowercased() == wanted } ?? identifiers.first { $0.lowercased().hasSuffix("/" + wanted) }
+    static let maxWorldClockCities = 3
+
+    /// The saved cities; until the list is first edited (nil), the zone-id list from before names were stored.
+    static func worldClockCities(stored: [WorldClockCity]?, legacyZones: [String]) -> [WorldClockCity] {
+        stored ?? legacyZones.compactMap { id in
+            TimeZone(identifier: id) == nil ? nil : WorldClockCity(name: city(id), zone: id)
+        }
     }
 
-    /// Comma-separated zone names → identifiers (unknown names dropped, duplicates removed, at most `limit`).
-    static func parseZones(_ text: String, limit: Int = 3) -> [String] {
-        var zones: [String] = []
-        for name in text.split(separator: ",") {
-            if let zone = resolveZone(String(name)), !zones.contains(zone) { zones.append(zone) }
-        }
-        return Array(zones.prefix(limit))
+    /// "UTC+9", "UTC−5", "UTC+5:30".
+    static func offsetText(_ zone: TimeZone, at date: Date = Date()) -> String {
+        let seconds = zone.secondsFromGMT(for: date)
+        let minutes = abs(seconds) / 60
+        let hours = minutes % 60 == 0 ? "\(minutes / 60)" : "\(minutes / 60):" + String(format: "%02d", minutes % 60)
+        return "UTC" + (seconds < 0 ? "−" : "+") + hours
     }
 
     /// "America/New_York" → "New York".
     static func city(_ identifier: String) -> String {
         (identifier.split(separator: "/").last.map(String.init) ?? identifier).replacingOccurrences(of: "_", with: " ")
-    }
-
-    /// Calendar days `zone` is ahead of (+1) or behind (-1) the local day at `date`.
-    static func dayOffset(of zone: TimeZone, at date: Date, localCalendar: Calendar = .current) -> Int {
-        var there = localCalendar
-        there.timeZone = zone
-        // Calendar.ordinality ignores the zone, so compare the wall-clock dates in a neutral calendar.
-        var neutral = Calendar(identifier: .gregorian)
-        neutral.timeZone = TimeZone(identifier: "UTC") ?? .gmt
-        func day(_ calendar: Calendar) -> Date { neutral.date(from: calendar.dateComponents([.year, .month, .day], from: date)) ?? date }
-        return neutral.dateComponents([.day], from: day(localCalendar), to: day(there)).day ?? 0
     }
 
     /// Drag-and-drop reorder: `item` takes the place of `target` (before it when dragged up/left, after it

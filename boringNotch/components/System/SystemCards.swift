@@ -66,17 +66,22 @@ extension SystemView {
         }
     }
 
-    /// Local time as the hero, then the configured cities (Settings → Appearance), with a day marker when it's another date.
+    /// Local time and date, then the configured cities (Settings → System), each with its own date: across
+    /// the date line (Seoul vs New York) "same moment" can be another day.
     var clocksCard: some View {
-        let zones = clockZones.compactMap { id in TimeZone(identifier: id).map { (id, $0) } }
+        let zones = SystemData.worldClockCities(stored: clockCities, legacyZones: legacyClockZones)
+            .compactMap { city in TimeZone(identifier: city.zone).map { (city, $0) } }
         return card("clock", "World clock", status: nil) {
             TimelineView(.everyMinute) { context in
                 VStack(alignment: .leading, spacing: 5) {
                     hero(context.date.formatted(date: .omitted, time: .shortened), sub: SystemData.city(TimeZone.current.identifier))
-                    ForEach(zones, id: \.0) { id, zone in
-                        let offset = SystemData.dayOffset(of: zone, at: context.date)
+                    Text(context.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+                        .font(.system(size: 10))
+                        .foregroundStyle(.gray)
+                    ForEach(zones, id: \.0) { city, zone in
+                        let day = context.date.formatted(Date.FormatStyle(timeZone: zone).weekday(.abbreviated).month(.abbreviated).day())
                         let time = context.date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, timeZone: zone))
-                        detail(SystemData.city(id), offset == 0 ? time : "\(time) \(offset > 0 ? "+" : "−")\(abs(offset))d")
+                        detail(city.name, "\(day) \(time)")
                     }
                 }
             }

@@ -119,6 +119,7 @@
 		4E07E5B22F1A000100A1B2C3 /* SystemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E5B12F1A000100A1B2C3 /* SystemView.swift */; };
 		4E07E5E22F1A000100A1B2C3 /* SystemCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E5E12F1A000100A1B2C3 /* SystemCards.swift */; };
 		4E07E5D22F1A000100A1B2C3 /* SystemData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E5D12F1A000100A1B2C3 /* SystemData.swift */; };
+		4E07E6B92F1A000100A1B2C3 /* CitySearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E6A92F1A000100A1B2C3 /* CitySearch.swift */; };
 		507266DB2C908E2E00A2D00D /* HoverButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 507266DA2C908E2E00A2D00D /* HoverButton.swift */; };
 		5917FD112E57891600E87F1C /* MediaKeyInterceptor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5917FD102E57891600E87F1C /* MediaKeyInterceptor.swift */; };
 		5955950D2E900ED800C66711 /* ApplicationRelauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5955950C2E900ED800C66711 /* ApplicationRelauncher.swift */; };
@@ -302,6 +303,7 @@
 		4E07E5B12F1A000100A1B2C3 /* SystemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemView.swift; sourceTree = "<group>"; };
 		4E07E5E12F1A000100A1B2C3 /* SystemCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemCards.swift; sourceTree = "<group>"; };
 		4E07E5D12F1A000100A1B2C3 /* SystemData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemData.swift; sourceTree = "<group>"; };
+		4E07E6A92F1A000100A1B2C3 /* CitySearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitySearch.swift; sourceTree = "<group>"; };
 		507266DA2C908E2E00A2D00D /* HoverButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverButton.swift; sourceTree = "<group>"; };
 		5917FD102E57891600E87F1C /* MediaKeyInterceptor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaKeyInterceptor.swift; sourceTree = "<group>"; };
 		5955950C2E900ED800C66711 /* ApplicationRelauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationRelauncher.swift; sourceTree = "<group>"; };
@@ -681,6 +683,7 @@
 				4E07E5B12F1A000100A1B2C3 /* SystemView.swift */,
 				4E07E5E12F1A000100A1B2C3 /* SystemCards.swift */,
 				4E07E5D12F1A000100A1B2C3 /* SystemData.swift */,
+				4E07E6A92F1A000100A1B2C3 /* CitySearch.swift */,
 			);
 			path = System;
 			sourceTree = "<group>";
@@ -1072,6 +1075,7 @@
 				4E07E5B22F1A000100A1B2C3 /* SystemView.swift in Sources */,
 				4E07E5E22F1A000100A1B2C3 /* SystemCards.swift in Sources */,
 				4E07E5D22F1A000100A1B2C3 /* SystemData.swift in Sources */,
+				4E07E6B92F1A000100A1B2C3 /* CitySearch.swift in Sources */,
 				4E07E5C22F1A000100A1B2C3 /* AwakeView.swift in Sources */,
 				112FB7352CCF16F70015238C /* NotchSpaceManager.swift in Sources */,
 				14FC6E502C7DED5600C7BEA5 /* DataTypes+Extensions.swift in Sources */,

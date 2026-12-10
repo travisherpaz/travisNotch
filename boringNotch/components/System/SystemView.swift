@@ -28,7 +28,8 @@ struct SystemView: View {
     @State private var error: String?
     @ObservedObject private var claudeMonitor = ClaudeUsageMonitor.shared
     @Default(.systemCards) private var shownCards
-    @Default(.worldClockZones) var clockZones
+    @Default(.worldClockCities) var clockCities
+    @Default(.worldClockZones) var legacyClockZones
     // Optional cards (see SystemCards.swift). Each is only polled while it is shown.
     @State var diskReadHistory: [Double] = []
     @State var diskWriteHistory: [Double] = []
@@ -393,7 +394,10 @@ final class ClaudeUsageMonitor: ObservableObject {
     private func refresh() async {
         let result = await XPCHelperClient.shared.claudeUsage()
         guard let json = result.json, let usage = ClaudeUsage(json: json) else {
-            error = result.error ?? "Unexpected usage response"
+            let message = result.error ?? "Unexpected usage response"
+            // A rate limit passes by itself: with numbers already on the card, don't flag it in red.
+            // (The helper's 429 message starts with this text.)
+            error = self.usage != nil && message.hasPrefix("Too many requests") ? nil : message
             return
         }
         error = nil
