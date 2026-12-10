@@ -59,6 +59,13 @@
 		11A45C792E34E63100CEB175 /* MediaChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11A45C782E34E63100CEB175 /* MediaChecker.swift */; };
 		11C5E3132DFE85970065821E /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11C5E3112DFE85970065821E /* SettingsWindowController.swift */; };
 		11C5E3162DFE88510065821E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11C5E3152DFE88510065821E /* SettingsView.swift */; };
+		4E07E6B12F1A000100A1B2C3 /* GeneralSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E6A12F1A000100A1B2C3 /* GeneralSettings.swift */; };
+		4E07E6B22F1A000100A1B2C3 /* AppearanceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E6A22F1A000100A1B2C3 /* AppearanceSettings.swift */; };
+		4E07E6B32F1A000100A1B2C3 /* HomeSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E6A32F1A000100A1B2C3 /* HomeSettings.swift */; };
+		4E07E6B42F1A000100A1B2C3 /* SystemSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E6A42F1A000100A1B2C3 /* SystemSettings.swift */; };
+		4E07E6B52F1A000100A1B2C3 /* AlertsSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E6A52F1A000100A1B2C3 /* AlertsSettings.swift */; };
+		4E07E6B62F1A000100A1B2C3 /* ShelfSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E6A62F1A000100A1B2C3 /* ShelfSettings.swift */; };
+		4E07E6B72F1A000100A1B2C3 /* AboutSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E6A72F1A000100A1B2C3 /* AboutSettings.swift */; };
 		11CC44A22CEE614100C7244B /* BoringViewCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11CC44A12CEE614100C7244B /* BoringViewCoordinator.swift */; };
 		11CFC65B2E097E9D00748C80 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11CFC65A2E097E9D00748C80 /* WelcomeView.swift */; };
 		11CFC65F2E097F2F00748C80 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11CFC65E2E097F2100748C80 /* OnboardingView.swift */; };
@@ -232,6 +239,13 @@
 		11A45C782E34E63100CEB175 /* MediaChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaChecker.swift; sourceTree = "<group>"; };
 		11C5E3112DFE85970065821E /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
 		11C5E3152DFE88510065821E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		4E07E6A12F1A000100A1B2C3 /* GeneralSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettings.swift; sourceTree = "<group>"; };
+		4E07E6A22F1A000100A1B2C3 /* AppearanceSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettings.swift; sourceTree = "<group>"; };
+		4E07E6A32F1A000100A1B2C3 /* HomeSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeSettings.swift; sourceTree = "<group>"; };
+		4E07E6A42F1A000100A1B2C3 /* SystemSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSettings.swift; sourceTree = "<group>"; };
+		4E07E6A52F1A000100A1B2C3 /* AlertsSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertsSettings.swift; sourceTree = "<group>"; };
+		4E07E6A62F1A000100A1B2C3 /* ShelfSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfSettings.swift; sourceTree = "<group>"; };
+		4E07E6A72F1A000100A1B2C3 /* AboutSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutSettings.swift; sourceTree = "<group>"; };
 		11CC44A12CEE614100C7244B /* BoringViewCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoringViewCoordinator.swift; sourceTree = "<group>"; };
 		11CFC65A2E097E9D00748C80 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		11CFC65E2E097F2100748C80 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
@@ -750,6 +764,13 @@
 			children = (
 				11F748832ECB27DC00F841DB /* MusicSlotConfigurationView.swift */,
 				11C5E3152DFE88510065821E /* SettingsView.swift */,
+				4E07E6A12F1A000100A1B2C3 /* GeneralSettings.swift */,
+				4E07E6A22F1A000100A1B2C3 /* AppearanceSettings.swift */,
+				4E07E6A32F1A000100A1B2C3 /* HomeSettings.swift */,
+				4E07E6A42F1A000100A1B2C3 /* SystemSettings.swift */,
+				4E07E6A52F1A000100A1B2C3 /* AlertsSettings.swift */,
+				4E07E6A62F1A000100A1B2C3 /* ShelfSettings.swift */,
+				4E07E6A72F1A000100A1B2C3 /* AboutSettings.swift */,
 				11C5E3112DFE85970065821E /* SettingsWindowController.swift */,
 				B1D6FD422C6603730015F173 /* SoftwareUpdater.swift */,
 				B1B112902C6A572100093D8F /* EditPanelView.swift */,
@@ -1010,6 +1031,13 @@
 				B10F84A32C6C9596009F3026 /* TestView.swift in Sources */,
 				1443E7F32C609DCE0027C1FC /* matters.swift in Sources */,
 				11C5E3162DFE88510065821E /* SettingsView.swift in Sources */,
+				4E07E6B12F1A000100A1B2C3 /* GeneralSettings.swift in Sources */,
+				4E07E6B22F1A000100A1B2C3 /* AppearanceSettings.swift in Sources */,
+				4E07E6B32F1A000100A1B2C3 /* HomeSettings.swift in Sources */,
+				4E07E6B42F1A000100A1B2C3 /* SystemSettings.swift in Sources */,
+				4E07E6B52F1A000100A1B2C3 /* AlertsSettings.swift in Sources */,
+				4E07E6B62F1A000100A1B2C3 /* ShelfSettings.swift in Sources */,
+				4E07E6B72F1A000100A1B2C3 /* AboutSettings.swift in Sources */,
 				1153BD932D986E4300979FB0 /* AppleMusicController.swift in Sources */,
 				11C5E3132DFE85970065821E /* SettingsWindowController.swift in Sources */,
 				110029272E84FD4C00035A57 /* TemporaryFileStorageService.swift in Sources */,
