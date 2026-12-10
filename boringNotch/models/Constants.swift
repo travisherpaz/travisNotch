@@ -145,8 +145,8 @@ extension Defaults.Keys {
     static let showPowerStatusNotifications = Key<Bool>("showPowerStatusNotifications", default: true)
     static let showBatteryPercentage = Key<Bool>("showBatteryPercentage", default: true)
     // Notch notice each time the level crosses a step (10, 20, 30...), while charging / on battery.
-    static let chargingStepAlerts = Key<Bool>("chargingStepAlerts", default: false)
-    static let dischargingStepAlerts = Key<Bool>("dischargingStepAlerts", default: false)
+    static let chargingStepAlerts = Key<Bool>("chargingStepAlerts", default: true)
+    static let dischargingStepAlerts = Key<Bool>("dischargingStepAlerts", default: true)
     static let batteryAlertStep = Key<Int>("batteryAlertStep", default: 10)
     // Notch notice at 50°C and every further 10°C of CPU temperature, and once when it cools down.
     static let temperatureAlerts = Key<Bool>("temperatureAlerts", default: false)
@@ -158,14 +158,14 @@ extension Defaults.Keys {
     static let selectedDownloadIconStyle = Key<DownloadIconStyle>("selectedDownloadIconStyle", default: DownloadIconStyle.onlyAppIcon)
     
     // MARK: HUD
-    static let hudReplacement = Key<Bool>("hudReplacement", default: false)
+    static let hudReplacement = Key<Bool>("hudReplacement", default: true)
     static let inlineHUD = Key<Bool>("inlineHUD", default: true)
     static let enableGradient = Key<Bool>("enableGradient", default: false)
-    static let systemEventIndicatorShadow = Key<Bool>("systemEventIndicatorShadow", default: false)
+    static let systemEventIndicatorShadow = Key<Bool>("systemEventIndicatorShadow", default: true)
     static let systemEventIndicatorUseAccent = Key<Bool>("systemEventIndicatorUseAccent", default: false)
     static let showOpenNotchHUD = Key<Bool>("showOpenNotchHUD", default: true)
     static let showOpenNotchHUDPercentage = Key<Bool>("showOpenNotchHUDPercentage", default: true)
-    static let showClosedNotchHUDPercentage = Key<Bool>("showClosedNotchHUDPercentage", default: false)
+    static let showClosedNotchHUDPercentage = Key<Bool>("showClosedNotchHUDPercentage", default: true)
     // Option key modifier behaviour for media keys
     static let optionKeyAction = Key<OptionKeyAction>("optionKeyAction", default: OptionKeyAction.openSettings)
     
@@ -186,16 +186,16 @@ extension Defaults.Keys {
     static let noteCards = Key<[NoteCard]>("noteCards", default: [])
 
     // MARK: Tabs
-    static let tabOrder = Key<[NotchViews]>("tabOrder", default: [.home, .shelf, .notes, .system, .awake])
+    static let tabOrder = Key<[NotchViews]>("tabOrder", default: [.home, .notes, .system, .awake, .shelf])
     static let hiddenTabs = Key<[NotchViews]>("hiddenTabs", default: [.shelf])
     
     // MARK: System tab
     static let systemCards = Key<[SystemCard]>(
         "systemCards",
-        default: [.thermal, .cpu, .memory, .storage, .battery, .network, .claude, .diskIO, .bluetooth]
+        default: [.cpu, .memory, .network, .thermal, .battery, .storage, .claude, .ports, .clocks]
     )
     // Legacy list of zone ids: still read until the user first edits the city list (worldClockCities is nil), never deleted.
-    static let worldClockZones = Key<[String]>("worldClockZones", default: ["America/Los_Angeles", "America/New_York", "Europe/London"])
+    static let worldClockZones = Key<[String]>("worldClockZones", default: ["America/New_York", "Asia/Seoul", "Asia/Taipei"])
     // Cities with the name the user picked; nil = not edited yet, fall back to worldClockZones.
     static let worldClockCities = Key<[WorldClockCity]?>("worldClockCities", default: nil)
     // Seconds the screen was on and unlocked, per local day ("yyyy-MM-dd"); see ScreenTimeTracker.
