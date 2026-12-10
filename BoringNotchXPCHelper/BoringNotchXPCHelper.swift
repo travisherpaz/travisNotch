@@ -258,6 +258,7 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
             URLSession.shared.dataTask(with: request) { data, response, error in
                 let code = (response as? HTTPURLResponse)?.statusCode ?? 0
                 if let data, code == 200 { reply(data, nil) }
+                else if code == 429 { reply(nil, "Too many requests. Wait a few minutes; it retries on its own.") }
                 else { reply(nil, error?.localizedDescription ?? "Usage request failed (HTTP \(code))") }
             }.resume()
         }
