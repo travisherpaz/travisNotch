@@ -34,16 +34,17 @@ func notesNotchWidth(columns: Int, inset: CGFloat, addButton: Bool = true) -> CG
 }
 // Open-notch height outside the notes grid (header + paddings): 190pt notch held a 136pt row.
 let notesChromeHeight: CGFloat = openNotchSize.height - 136
-// System tab: 3 cards per row, ~150pt per row.
+// System tab: 3 cards per row, ~150pt per row, at most maxSystemCards cards.
+let maxSystemCards = 9
 func systemNotchHeight(cards: Int) -> CGFloat {
-    let rows = CGFloat(max(1, (cards + 2) / 3))
+    let rows = CGFloat(max(1, (min(cards, maxSystemCards) + 2) / 3))
     return notesChromeHeight + 150 * rows + 6 * (rows - 1)
 }
 // Awake tab: mode row 44 + timer row 26 + status line ~13 + spacing/top padding 16.
 let awakeNotchHeight: CGFloat = notesChromeHeight + 100
 // Window room for a 3x3 notes grid under a header up to 50pt (notched displays are ~32-38pt).
 let notesMaxNotchHeight: CGFloat = 50 + 24 + notesRowHeight * 3 + 8 * 2
-let windowSize: CGSize = .init(width: notesNotchWidth(columns: 3, inset: cornerRadiusInsets.opened.bottom + 12), height: max(openNotchSize.height, notesMaxNotchHeight, systemNotchHeight(cards: SystemCard.allCases.count)) + shadowPadding)
+let windowSize: CGSize = .init(width: notesNotchWidth(columns: 3, inset: cornerRadiusInsets.opened.bottom + 12), height: max(openNotchSize.height, notesMaxNotchHeight, systemNotchHeight(cards: maxSystemCards)) + shadowPadding)
 let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: CGFloat, bottom: CGFloat)) = (opened: (top: 19, bottom: 24), closed: (top: 6, bottom: 14))
 
 enum MusicPlayerImageSizes {

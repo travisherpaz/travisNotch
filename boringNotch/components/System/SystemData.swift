@@ -131,6 +131,16 @@ enum SystemData {
         return neutral.dateComponents([.day], from: day(localCalendar), to: day(there)).day ?? 0
     }
 
+    /// Drag-and-drop reorder: `item` takes the place of `target` (before it when dragged up/left, after it
+    /// when dragged down/right). Unknown items leave the list unchanged.
+    static func reordered<T: Equatable>(_ items: [T], moving item: T, onto target: T) -> [T] {
+        guard item != target, let from = items.firstIndex(of: item), let to = items.firstIndex(of: target) else { return items }
+        var result = items
+        result.remove(at: from)
+        result.insert(item, at: to)
+        return result
+    }
+
     /// "3h 42m", "42m".
     static func duration(_ seconds: Double) -> String {
         let minutes = Int(max(seconds, 0) / 60)

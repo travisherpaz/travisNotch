@@ -66,6 +66,7 @@
 		4E07E6B52F1A000100A1B2C3 /* AlertsSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E6A52F1A000100A1B2C3 /* AlertsSettings.swift */; };
 		4E07E6B62F1A000100A1B2C3 /* ShelfSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E6A62F1A000100A1B2C3 /* ShelfSettings.swift */; };
 		4E07E6B72F1A000100A1B2C3 /* AboutSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E6A72F1A000100A1B2C3 /* AboutSettings.swift */; };
+		4E07E6B82F1A000100A1B2C3 /* ReorderDrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E07E6A82F1A000100A1B2C3 /* ReorderDrag.swift */; };
 		11CC44A22CEE614100C7244B /* BoringViewCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11CC44A12CEE614100C7244B /* BoringViewCoordinator.swift */; };
 		11CFC65B2E097E9D00748C80 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11CFC65A2E097E9D00748C80 /* WelcomeView.swift */; };
 		11CFC65F2E097F2F00748C80 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11CFC65E2E097F2100748C80 /* OnboardingView.swift */; };
@@ -246,6 +247,7 @@
 		4E07E6A52F1A000100A1B2C3 /* AlertsSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertsSettings.swift; sourceTree = "<group>"; };
 		4E07E6A62F1A000100A1B2C3 /* ShelfSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfSettings.swift; sourceTree = "<group>"; };
 		4E07E6A72F1A000100A1B2C3 /* AboutSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutSettings.swift; sourceTree = "<group>"; };
+		4E07E6A82F1A000100A1B2C3 /* ReorderDrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReorderDrag.swift; sourceTree = "<group>"; };
 		11CC44A12CEE614100C7244B /* BoringViewCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoringViewCoordinator.swift; sourceTree = "<group>"; };
 		11CFC65A2E097E9D00748C80 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		11CFC65E2E097F2100748C80 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
@@ -771,6 +773,7 @@
 				4E07E6A52F1A000100A1B2C3 /* AlertsSettings.swift */,
 				4E07E6A62F1A000100A1B2C3 /* ShelfSettings.swift */,
 				4E07E6A72F1A000100A1B2C3 /* AboutSettings.swift */,
+				4E07E6A82F1A000100A1B2C3 /* ReorderDrag.swift */,
 				11C5E3112DFE85970065821E /* SettingsWindowController.swift */,
 				B1D6FD422C6603730015F173 /* SoftwareUpdater.swift */,
 				B1B112902C6A572100093D8F /* EditPanelView.swift */,
@@ -1038,6 +1041,7 @@
 				4E07E6B52F1A000100A1B2C3 /* AlertsSettings.swift in Sources */,
 				4E07E6B62F1A000100A1B2C3 /* ShelfSettings.swift in Sources */,
 				4E07E6B72F1A000100A1B2C3 /* AboutSettings.swift in Sources */,
+				4E07E6B82F1A000100A1B2C3 /* ReorderDrag.swift in Sources */,
 				1153BD932D986E4300979FB0 /* AppleMusicController.swift in Sources */,
 				11C5E3132DFE85970065821E /* SettingsWindowController.swift in Sources */,
 				110029272E84FD4C00035A57 /* TemporaryFileStorageService.swift in Sources */,

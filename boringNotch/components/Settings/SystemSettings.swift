@@ -6,7 +6,7 @@
 import Defaults
 import SwiftUI
 
-/// Which cards the System tab shows (and the World clock cities).
+/// Which cards the System tab shows (up to `maxSystemCards`), in what order, and the World clock cities.
 struct SystemSettings: View {
     @Default(.systemCards) var systemCards
     @Default(.worldClockZones) var clockZones
@@ -17,9 +17,15 @@ struct SystemSettings: View {
             get: { systemCards.contains(card) },
             set: { show in
                 systemCards.removeAll { $0 == card }
-                if show { systemCards.append(card) }
+                if show, systemCards.count < maxSystemCards { systemCards.append(card) }
             }
         )
+    }
+
+    private func moveCard(_ dragged: String, onto target: String) -> Bool {
+        guard let card = SystemCard(rawValue: dragged), let to = SystemCard(rawValue: target) else { return false }
+        systemCards = SystemData.reordered(systemCards, moving: card, onto: to)
+        return true
     }
 
     /// Commits the typed cities and rewrites the field with what was understood (unknown names drop out).
@@ -30,25 +36,55 @@ struct SystemSettings: View {
     }
 
     var body: some View {
+        let hidden = SystemCard.allCases.filter { !systemCards.contains($0) }
         Form {
             Section {
-                ForEach(SystemCard.allCases, id: \.self) { card in
-                    Toggle(isOn: isCardShown(card)) {
-                        Label(card.title, systemImage: card.icon)
+                ForEach(systemCards, id: \.self) { card in
+                    HStack(spacing: 8) {
+                        Image(systemName: "line.3.horizontal")
+                            .foregroundStyle(.secondary)
+                        Toggle(isOn: isCardShown(card)) {
+                            Label(card.title, systemImage: card.icon)
+                        }
                     }
-                }
-                if systemCards.contains(.clocks) {
-                    TextField("World clock cities", text: $clockZonesText, prompt: Text("Tokyo, New York, London"))
-                        .onSubmit(commitClockZones)
+                    .reorderable(card.rawValue, move: moveCard)
                 }
             } header: {
-                Text("System cards")
+                Text("Shown (\(systemCards.count)/\(maxSystemCards))")
             } footer: {
-                Text("Cards in the System tab, three per row; the notch grows with the rows. Screen time counts the hours the screen is on and unlocked. World clock takes up to 3 cities, confirmed with Return.")
+                Text("Drag a row up or down to reorder. The System tab holds up to \(maxSystemCards) cards, three per row; the notch grows with the rows. Screen time counts the hours the screen is on and unlocked.")
             }
-            .onAppear { clockZonesText = clockZones.map(SystemData.city).joined(separator: ", ") }
+
+            if !hidden.isEmpty {
+                Section {
+                    ForEach(hidden, id: \.self) { card in
+                        Toggle(isOn: isCardShown(card)) {
+                            Label(card.title, systemImage: card.icon)
+                        }
+                        .disabled(systemCards.count >= maxSystemCards)
+                    }
+                } header: {
+                    Text("Not shown")
+                } footer: {
+                    if systemCards.count >= maxSystemCards {
+                        Text("Turn a shown card off to add another.")
+                    }
+                }
+            }
+
+            if systemCards.contains(.clocks) {
+                Section {
+                    TextField("Cities", text: $clockZonesText, prompt: Text("Tokyo, New York, London"))
+                        .onSubmit(commitClockZones)
+                } header: {
+                    Text("World clock")
+                } footer: {
+                    Text("Up to 3 cities, confirmed with Return.")
+                }
+            }
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("System")
+        .onAppear { clockZonesText = clockZones.map(SystemData.city).joined(separator: ", ") }
     }
 }

@@ -25,10 +25,10 @@ struct GeneralSettings: View {
     @Default(.openNotchOnHover) var openNotchOnHover
     @Default(.tabOrder) var tabOrder
 
-    private func moveTab(at index: Int, by offset: Int) {
-        var order = completeTabOrder(tabOrder)
-        order.swapAt(index, index + offset)
-        tabOrder = order
+    private func moveTab(_ dragged: String, onto target: String) -> Bool {
+        guard let tab = NotchViews(rawValue: dragged), let to = NotchViews(rawValue: target) else { return false }
+        tabOrder = SystemData.reordered(completeTabOrder(tabOrder), moving: tab, onto: to)
+        return true
     }
 
     @Default(.hiddenTabs) var hiddenTabs
@@ -134,45 +134,36 @@ struct GeneralSettings: View {
                 let order = completeTabOrder(tabOrder)
                 let visible = visibleTabOrder(tabOrder, hidden: hiddenTabs)
                 let leadingCount = leadingTabCount(closedNotchWidth: getClosedNotchSize(screenUUID: coordinator.selectedScreenUUID).width)
-                ForEach(Array(order.enumerated()), id: \.element) { index, view in
-                    if let tab = allTabs.first(where: { $0.view == view }) {
-                        HStack {
-                            // Home is where the notch falls back to, so it can't be turned off.
-                            Toggle("", isOn: isShown(view))
-                                .labelsHidden()
-                                .toggleStyle(.switch)
-                                .controlSize(.mini)
-                                .disabled(view == .home)
-                            Image(systemName: tab.icon)
-                                .frame(width: 20)
-                            Text(tab.label)
-                            Spacer()
-                            if let position = visible.firstIndex(of: view) {
-                                Text(position < leadingCount ? "Left of notch" : "Right of notch")
+                HStack(spacing: 8) {
+                    ForEach(order, id: \.self) { view in
+                        if let tab = allTabs.first(where: { $0.view == view }) {
+                            VStack(spacing: 6) {
+                                Image(systemName: tab.icon)
+                                    .font(.title3)
+                                Text(tab.label)
+                                    .font(.caption)
+                                Text(visible.firstIndex(of: view).map { $0 < leadingCount ? "Left" : "Right" } ?? "Hidden")
+                                    .font(.caption2)
                                     .foregroundStyle(.secondary)
-                            } else {
-                                Text("Hidden")
-                                    .foregroundStyle(.secondary)
+                                // Home is where the notch falls back to, so it can't be turned off.
+                                Toggle("", isOn: isShown(view))
+                                    .labelsHidden()
+                                    .toggleStyle(.switch)
+                                    .controlSize(.mini)
+                                    .disabled(view == .home)
                             }
-                            Button {
-                                moveTab(at: index, by: -1)
-                            } label: {
-                                Image(systemName: "chevron.up")
-                            }
-                            .disabled(index == 0)
-                            Button {
-                                moveTab(at: index, by: 1)
-                            } label: {
-                                Image(systemName: "chevron.down")
-                            }
-                            .disabled(index == order.count - 1)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.06)))
+                            .opacity(visible.contains(view) ? 1 : 0.5)
+                            .reorderable(view.rawValue, move: moveTab)
                         }
                     }
                 }
             } header: {
                 Text("Tabs")
             } footer: {
-                Text("Switch a tab off to hide it (Home always stays). As many shown tabs as fit beside this display's notch sit left of it, the rest on the right.")
+                Text("Drag a tab left or right to reorder. Switch one off to hide it (Home always stays). As many shown tabs as fit beside this display's notch sit left of it, the rest on the right.")
             }
 
             Section {

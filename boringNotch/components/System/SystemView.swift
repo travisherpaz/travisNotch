@@ -41,7 +41,7 @@ struct SystemView: View {
     private let presets = [("auto", "Auto"), ("3500", "3500"), ("4500", "4500"), ("max", "Max")]
 
     var body: some View {
-        let cards = SystemCard.allCases.filter(shownCards.contains)
+        let cards = Array(shownCards.prefix(maxSystemCards))
         Group {
             if cards.isEmpty {
                 Text("No cards shown. Turn some on in Settings → Appearance.")
@@ -63,7 +63,7 @@ struct SystemView: View {
             var refreshed: [SystemCard: Date] = [:]
             /// True when `card` is shown and its data is older than `seconds`.
             func due(_ card: SystemCard, every seconds: TimeInterval) -> Bool {
-                guard Defaults[.systemCards].contains(card),
+                guard Defaults[.systemCards].prefix(maxSystemCards).contains(card),
                       Date().timeIntervalSince(refreshed[card] ?? .distantPast) >= seconds else { return false }
                 refreshed[card] = Date()
                 return true
