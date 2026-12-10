@@ -144,6 +144,12 @@ extension Defaults.Keys {
     // MARK: Battery
     static let showPowerStatusNotifications = Key<Bool>("showPowerStatusNotifications", default: true)
     static let showBatteryPercentage = Key<Bool>("showBatteryPercentage", default: true)
+    // Notch notice each time the level crosses a step (10, 20, 30...), while charging / on battery.
+    static let chargingStepAlerts = Key<Bool>("chargingStepAlerts", default: false)
+    static let dischargingStepAlerts = Key<Bool>("dischargingStepAlerts", default: false)
+    static let batteryAlertStep = Key<Int>("batteryAlertStep", default: 10)
+    // Notch notice at 50°C and every further 10°C of CPU temperature, and once when it cools down.
+    static let temperatureAlerts = Key<Bool>("temperatureAlerts", default: false)
     
     // MARK: Downloads
     static let enableDownloadListener = Key<Bool>("enableDownloadListener", default: true)

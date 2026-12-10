@@ -292,6 +292,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NoteCard.migrateIfNeeded()
         ClaudeUsageMonitor.shared.start()
         ScreenTimeTracker.shared.start()
+        TemperatureAlertMonitor.shared.start()
 
         NotificationCenter.default.addObserver(
             self,

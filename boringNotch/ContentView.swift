@@ -22,6 +22,7 @@ struct ContentView: View {
     @ObservedObject var musicManager = MusicManager.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var claudeMonitor = ClaudeUsageMonitor.shared
+    @ObservedObject var notchAlert = NotchAlert.shared
     @ObservedObject var brightnessManager = BrightnessManager.shared
     @ObservedObject var volumeManager = VolumeManager.shared
     @State private var hoverTask: Task<Void, Never>?
@@ -59,10 +60,29 @@ struct ContentView: View {
         )
     }
 
+    /// A notice either side of the closed notch: `title` (with icon) on its left, `detail` on its right.
+    private func noticeBar(icon: String, title: String, detail: String, tint: Color = .white) -> some View {
+        HStack(spacing: 0) {
+            Label(title, systemImage: icon)
+                .frame(width: ClaudeUsageMonitor.noticeSideWidth, alignment: .leading)
+            Rectangle()
+                .fill(.black)
+                .frame(width: vm.closedNotchSize.width + 10)
+            Text(detail)
+                .frame(width: ClaudeUsageMonitor.noticeSideWidth, alignment: .trailing)
+        }
+        .font(.subheadline)
+        .foregroundStyle(tint)
+        .lineLimit(1)
+        .frame(height: vm.effectiveClosedNotchHeight, alignment: .center)
+    }
+
     private var computedChinWidth: CGFloat {
         var chinWidth: CGFloat = vm.closedNotchSize.width
 
-        if coordinator.expandingView.type == .claude && coordinator.expandingView.show && vm.notchState == .closed {
+        if (coordinator.expandingView.type == .claude || coordinator.expandingView.type == .alert)
+            && coordinator.expandingView.show && vm.notchState == .closed
+        {
             chinWidth = vm.closedNotchSize.width + 10 + 2 * ClaudeUsageMonitor.noticeSideWidth
         } else if coordinator.expandingView.type == .battery && coordinator.expandingView.show
             && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
@@ -269,19 +289,11 @@ struct ContentView: View {
                         && vm.notchState == .closed
                     {
                         // Usage milestone: what's used on the left of the notch, what's left on the right.
-                        HStack(spacing: 0) {
-                            Label(claudeMonitor.notice.title, systemImage: "sparkle")
-                                .frame(width: ClaudeUsageMonitor.noticeSideWidth, alignment: .leading)
-                            Rectangle()
-                                .fill(.black)
-                                .frame(width: vm.closedNotchSize.width + 10)
-                            Text(claudeMonitor.notice.detail)
-                                .frame(width: ClaudeUsageMonitor.noticeSideWidth, alignment: .trailing)
-                        }
-                        .font(.subheadline)
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .frame(height: vm.effectiveClosedNotchHeight, alignment: .center)
+                        noticeBar(icon: "sparkle", title: claudeMonitor.notice.title, detail: claudeMonitor.notice.detail)
+                    } else if coordinator.expandingView.type == .alert && coordinator.expandingView.show
+                        && vm.notchState == .closed
+                    {
+                        noticeBar(icon: notchAlert.icon, title: notchAlert.title, detail: notchAlert.detail, tint: notchAlert.tint)
                     } else if coordinator.expandingView.type == .battery && coordinator.expandingView.show
                         && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
                     {

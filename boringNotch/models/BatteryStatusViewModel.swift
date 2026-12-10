@@ -62,9 +62,11 @@ class BatteryStatusViewModel: ObservableObject {
 
         case .batteryLevelChanged(let level):
             print("🔋 Battery level: \(Int(level))%")
+            let previous = Int(self.levelBattery)
             withAnimation {
                 self.levelBattery = level
             }
+            notifyLevelStep(from: previous, to: Int(level))
 
         case .lowPowerModeChanged(let isEnabled):
             print("⚡ Low power mode: \(isEnabled ? "Enabled" : "Disabled")")
@@ -115,6 +117,30 @@ class BatteryStatusViewModel: ObservableObject {
             self.timeToFullCharge = batteryInfo.timeToFullCharge
             self.maxCapacity = batteryInfo.maxCapacity
             self.statusText = batteryInfo.isPluggedIn ? "Plugged In" : "Unplugged"
+        }
+    }
+
+    /// Settings → Alerts → Battery level: a notice each time the level crosses a step (10, 20, 30...),
+    /// up while charging, down while on battery.
+    private func notifyLevelStep(from old: Int, to new: Int) {
+        let charging = isCharging
+        guard charging ? Defaults[.chargingStepAlerts] : (!isPluggedIn && Defaults[.dischargingStepAlerts]),
+              AlertSteps.batteryStepCrossed(from: old, to: new, charging: charging, step: Defaults[.batteryAlertStep])
+        else { return }
+        Task { @MainActor in
+            NotchAlert.shared.show(
+                icon: charging ? "bolt.fill" : Self.batterySymbol(new), title: charging ? "Charging" : "On battery",
+                detail: "\(new)%", tint: !charging && new <= 20 ? .red : .white)
+        }
+    }
+
+    private static func batterySymbol(_ level: Int) -> String {
+        switch level {
+        case ..<13: "battery.0percent"
+        case ..<38: "battery.25percent"
+        case ..<63: "battery.50percent"
+        case ..<88: "battery.75percent"
+        default: "battery.100percent"
         }
     }
 

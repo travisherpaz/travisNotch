@@ -14,6 +14,7 @@ struct AlertsSettings: View {
     @Default(.hudReplacement) var hudReplacement
     @Default(.enableSneakPeek) private var enableSneakPeek
     @Default(.sneakPeekStyles) var sneakPeekStyles
+    @Default(.batteryAlertStep) var batteryAlertStep
     @State private var accessibilityAuthorized = false
 
     var body: some View {
@@ -126,6 +127,34 @@ struct AlertsSettings: View {
                 }
             } header: {
                 Text("Battery")
+            }
+
+            Section {
+                Defaults.Toggle(key: .chargingStepAlerts) {
+                    Text("While charging")
+                }
+                Defaults.Toggle(key: .dischargingStepAlerts) {
+                    Text("While on battery")
+                }
+                Picker("Every", selection: $batteryAlertStep) {
+                    ForEach([5, 10, 20], id: \.self) { step in
+                        Text("\(step)%").tag(step)
+                    }
+                }
+            } header: {
+                Text("Battery level")
+            } footer: {
+                Text("A notice by the notch each time the level crosses a step, like 10% → 20% → 30% while charging or 90% → 80% → 70% on battery. At 20% and below on battery it turns red.")
+            }
+
+            Section {
+                Defaults.Toggle(key: .temperatureAlerts) {
+                    Text("CPU temperature")
+                }
+            } header: {
+                Text("Temperature")
+            } footer: {
+                Text("A notice at 50°C and at every further 10°C, and once more when it is back to normal (it has to drop a couple of degrees below 50°C first, so a reading hovering at the edge doesn't repeat). Uses the same CPU reading as the System tab.")
             }
 
             Section {
